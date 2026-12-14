@@ -287,3 +287,75 @@ function stringValueOf(obj) {
 
     return result;
 }
+
+function OJTAssertEqual(a, b, m) { [OJAssert assert:b equals:a message:m??NULL]; }
+
+function OJTAssertNotEqual(a, b, m) { [OJAssert assert:b notEqual:a message:m??NULL]; }
+
+function OJTAssertSame(a, b, m) { [OJAssert assert:b same:a message:m??NULL]; }
+
+function OJTAssertNotSame(a, b, m) { [OJAssert assert:b notSame:a message:m??NULL]; }
+
+function OJTAssertTrue(a, m) { [OJAssert assertTrue:a message:m??NULL]; }
+
+function OJTAssertFalse(a, m) { [OJAssert assertFalse:a message:m??NULL]; }
+
+function OJTAssertNull(a, m) { [OJAssert assertNull:a message:m??NULL]; }
+
+function OJTAssertNotNull(a, m) { [OJAssert assertNotNull:a message:m??NULL]; }
+
+function OJTAssertMatches(a, b) { [OJAssert assert:b matches:a]; }
+
+function OJTAssertFailEqual(a, b, m) { [OJAssert failEqual:b actual:a message:m??NULL]; }
+
+function OJTAssertFailNotEqual(a, b, m) { [OJAssert failNotEqual:b actual:a message:m??NULL]; }
+
+function OJTAssertFailSame(a, b, m) { [OJAssert failSame:b actual:a message:m??NULL]; }
+
+function OJTAssertFailNotSame(a, b, m) { [OJAssert failNotSame:b actual:a message:m??NULL]; }
+
+const _isValidNumbers = function(a, b) {
+    return !isNaN(a) && !isNaN(b);
+}
+
+const _isValidPoint = function(p) {
+    return _isValidNumbers(p.x, p.y);
+}
+
+const _isValidSize = function(s) {
+    return _isValidNumbers(s.width, s.height);
+}
+
+function OJTAssertApprox(a, b, t, m) {
+    if (!_isValidNumbers(a, b) || (t !== undefined && isNaN(t))) throw "OJTAssertApprox: invalid arguments";
+
+    var ok = ABS(a - b) <= t??0;
+    OJTAssertTrue(ok, m??("Expected " + b + " but was " + a));
+}
+
+function OJTAssertApproxPoint(a, b, t, m) {
+    if (!_isValidPoint(a) || !_isValidPoint(b) || (t !== undefined && isNaN(t))) throw "OJTAssertApproxPoint: invalid arguments";
+
+    var ok = ABS(a.x - b.x) <= t && ABS(a.y - b.y) <= t;
+    OJTAssertTrue(ok, m??("expected " + CGStringFromPoint(b) + " but was " + CGStringFromPoint(a)));
+}
+
+function OJTAssertApproxSize(a, b, t, m) {
+    if (!_isValidSize(a) || !_isValidSize(b) || (t !== undefined && isNaN(t))) throw "OJTAssertApproxSize: invalid arguments";
+
+    var ok = ABS(a.width - b.width) <= t && ABS(a.height - b.height) <= t;
+    OJTAssertTrue(ok, m??("expected " + CGStringFromSize(b) + " but was " + CGStringFromSize(a)));
+}
+
+function OJTAssertApproxRect(a, b, t, m) {
+    if (!_isValidPoint(a.origin) || !_isValidPoint(b.origin) || !_isValidSize(a.size) || !_isValidSize(b.size) || (t !== undefined && isNaN(t))) throw "OJTAssertApproxRect: invalid arguments";
+
+    var ok = ABS(a.origin.x - b.origin.x) <= t && ABS(a.origin.y - b.origin.y) <= t && ABS(a.size.width - b.size.width) <= t && ABS(a.size.height - b.size.height) <= t;
+    OJTAssertTrue(ok, m??("expected " + CGStringFromRect(b) + " but was " + CGStringFromRect(a)));
+}
+
+function OJTAssertEqualPoint(a, b, m) { OJTAssertApproxPoint(a, b, 0, m); }
+
+function OJTAssertEqualSize(a, b, m) { OJTAssertApproxSize(a, b, 0, m); }
+
+function OJTAssertEqualRect(a, b, m) { OJTAssertApproxRect(a, b, 0, m); }
